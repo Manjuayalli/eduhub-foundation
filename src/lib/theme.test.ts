@@ -62,15 +62,14 @@ describe("theme preference", () => {
 
 describe("theme tokens", () => {
   it("keeps the approved light and dark palette in styles.css", () => {
-    expect(styles).toContain("--primary: oklch(0.42 0.09 155);");
-    expect(styles).toContain("--primary: oklch(0.74 0.11 155);");
-    expect(styles).toContain("--primary-hover: oklch(0.48 0.09 155);");
-    expect(styles).toContain("--primary-hover: oklch(0.8 0.09 155);");
-    expect(styles).toContain("--ring: oklch(0.5 0.14 255);");
-    expect(styles).toContain("--ring: oklch(0.74 0.12 255);");
-    expect(styles).toContain(
-      "--elevation-raised: 0 1px 2px oklch(0 0 0 / 0.35), 0 1px 3px oklch(0 0 0 / 0.35);",
-    );
+    expect(styles).toContain("--primary: oklch(0.38 0.07 163);");
+    expect(styles).toContain("--primary: oklch(0.78 0.09 155);");
+    expect(styles).toContain("--primary-hover: oklch(0.44 0.07 163);");
+    expect(styles).toContain("--primary-hover: oklch(0.84 0.08 155);");
+    expect(styles).toContain("--ring: oklch(0.38 0.07 163);");
+    expect(styles).toContain("--ring: oklch(0.78 0.09 155);");
+    expect(styles).toContain("--elevation-raised: 2px 2px 0 oklch(0.32 0.04 165 / 0.14);");
+    expect(styles).toContain("--elevation-raised: 2px 2px 0 oklch(0 0 0 / 0.4);");
   });
 
   it("zeros motion when the user prefers reduced motion", () => {

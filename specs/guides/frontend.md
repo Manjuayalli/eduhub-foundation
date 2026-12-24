@@ -57,36 +57,37 @@ When this direction is implemented, map it in `src/styles.css` only. Do not add 
 
 Light values live on `:root`. Dark values live on `.dark`. Text and control labels meet 4.5:1 against their background. Non-text boundaries, including the focus ring against the adjacent surface, meet 3:1. Status is never color alone: `StatusBadge` keeps its text label.
 
-| Token | Light | Dark | Use |
-| --- | --- | --- | --- |
-| `--background` | `oklch(0.975 0.012 95)` | `oklch(0.22 0.02 95)` | Warm page |
-| `--foreground` | `oklch(0.28 0.03 150)` | `oklch(0.96 0.01 95)` | Body text |
-| `--card`, `--popover` | `oklch(0.995 0.006 95)` | `oklch(0.27 0.02 95)` | Raised surface |
-| `--primary` | `oklch(0.42 0.09 155)` | `oklch(0.74 0.11 155)` | Forest brand |
-| `--primary-foreground` | `oklch(0.99 0.005 95)` | `oklch(0.22 0.04 155)` | Label on primary |
-| `--primary-hover` | `oklch(0.48 0.09 155)` | `oklch(0.80 0.09 155)` | Primary control hover |
-| `--sage` | `oklch(0.94 0.03 150)` | `oklch(0.34 0.04 155)` | Hover wash for outline, ghost, and rows |
-| `--secondary`, `--muted` | `oklch(0.95 0.012 95)` | `oklch(0.30 0.02 95)` | Quiet fill |
-| `--muted-foreground` | `oklch(0.45 0.03 150)` | `oklch(0.78 0.02 95)` | Meta text |
-| `--border`, `--input` | `oklch(0.88 0.015 95)` | `oklch(0.96 0.01 95 / 0.14)` | 1px edge |
-| `--ring`, `--active` | `oklch(0.50 0.14 255)` | `oklch(0.74 0.12 255)` | Blue focus and selected emphasis |
-| `--destructive` | `oklch(0.55 0.2 25)` | `oklch(0.70 0.17 25)` | Errors |
-| `--student-soft` | `oklch(0.94 0.035 150)` | `oklch(0.32 0.04 150)` | Light sage banner |
-| `--instructor-soft` | `oklch(0.88 0.05 155)` | `oklch(0.36 0.06 155)` | Deeper green banner |
-| `--admin-soft` | `oklch(0.94 0.03 85)` | `oklch(0.34 0.03 85)` | Warm sand banner |
-| `--brand-soft` | `oklch(0.95 0.025 150)` | `oklch(0.32 0.03 150)` | Quiet brand wash |
-| `--sidebar` | same as `--card` | same as `--card` | Sidebar surface |
-| `--sidebar-accent` | `oklch(0.94 0.03 255)` | `oklch(0.32 0.05 255)` | Selected nav |
-| `--sidebar-accent-foreground` | `oklch(0.36 0.11 255)` | `oklch(0.92 0.03 255)` | Selected nav label |
-| `--positive` | `oklch(0.40 0.09 155)` | `oklch(0.78 0.10 155)` | Stronger green status fill’s foreground partner |
-| `--positive-soft` | `oklch(0.90 0.06 155)` | `oklch(0.34 0.06 155)` | Published, completed, graded, Instructor |
-| `--positive-foreground` | `oklch(0.32 0.08 155)` | `oklch(0.92 0.04 155)` | Text on `--positive-soft` |
-| `--progress-soft` | `oklch(0.94 0.03 255)` | `oklch(0.32 0.05 255)` | Active, submitted, Student |
-| `--progress-foreground` | `oklch(0.36 0.11 255)` | `oklch(0.90 0.04 255)` | Text on `--progress-soft` |
+| Token                         | Light                    | Dark                          | Use                                             |
+| ----------------------------- | ------------------------ | ----------------------------- | ----------------------------------------------- |
+| `--background`                | `oklch(0.975 0.008 165)` | `oklch(0.24 0.025 165)`       | Page                                            |
+| `--foreground`                | `oklch(0.27 0.04 165)`   | `oklch(0.95 0.012 165)`       | Body text                                       |
+| `--card`, `--popover`         | `oklch(0.995 0.004 165)` | `oklch(0.28 0.025 165)`       | Raised surface                                  |
+| `--primary`                   | `oklch(0.38 0.07 163)`   | `oklch(0.78 0.09 155)`        | Forest brand                                    |
+| `--primary-foreground`        | `oklch(0.98 0.006 165)`  | `oklch(0.24 0.04 165)`        | Label on primary                                |
+| `--primary-hover`             | `oklch(0.44 0.07 163)`   | `oklch(0.84 0.08 155)`        | Primary control hover                           |
+| `--sage`                      | `oklch(0.94 0.018 165)`  | `oklch(0.34 0.03 165)`        | Hover wash for outline, ghost, and rows         |
+| `--secondary`, `--muted`      | `oklch(0.95 0.01 165)`   | `oklch(0.32 0.025 165)`       | Quiet fill                                      |
+| `--muted-foreground`          | `oklch(0.45 0.03 165)`   | `oklch(0.78 0.02 165)`        | Meta text                                       |
+| `--border`, `--input`         | `oklch(0.88 0.016 165)`  | `oklch(0.95 0.01 165 / 0.14)` | 1px edge                                        |
+| `--ring`                      | `oklch(0.38 0.07 163)`   | `oklch(0.78 0.09 155)`        | Focus ring                                      |
+| `--active`                    | `oklch(0.46 0.09 240)`   | `oklch(0.78 0.08 240)`        | Selected emphasis                               |
+| `--destructive`               | `oklch(0.5 0.14 28)`     | `oklch(0.72 0.13 28)`         | Errors                                          |
+| `--student-soft`              | `oklch(0.93 0.04 165)`   | `oklch(0.32 0.04 165)`        | Light sage banner                               |
+| `--instructor-soft`           | `oklch(0.92 0.045 145)`  | `oklch(0.34 0.05 150)`        | Deeper green banner                             |
+| `--admin-soft`                | `oklch(0.93 0.04 85)`    | `oklch(0.34 0.04 85)`         | Warm sand banner                                |
+| `--brand-soft`                | `oklch(0.94 0.04 98)`    | `oklch(0.34 0.04 98)`         | Quiet brand wash                                |
+| `--sidebar`                   | `oklch(0.93 0.024 163)`  | `oklch(0.21 0.028 165)`       | Sidebar surface                                 |
+| `--sidebar-accent`            | `oklch(0.9 0.14 98)`     | `oklch(0.84 0.14 98)`         | Selected nav                                    |
+| `--sidebar-accent-foreground` | `oklch(0.27 0.05 165)`   | `oklch(0.27 0.05 165)`        | Selected nav label                              |
+| `--positive`                  | `oklch(0.42 0.08 155)`   | `oklch(0.78 0.1 155)`         | Stronger green status fill’s foreground partner |
+| `--positive-soft`             | `oklch(0.93 0.04 155)`   | `oklch(0.34 0.06 155)`        | Published, completed, graded, Instructor        |
+| `--positive-foreground`       | `oklch(0.32 0.06 155)`   | `oklch(0.92 0.04 155)`        | Text on `--positive-soft`                       |
+| `--progress-soft`             | `oklch(0.94 0.03 230)`   | `oklch(0.32 0.05 240)`        | Active, submitted, Student                      |
+| `--progress-foreground`       | `oklch(0.38 0.08 240)`   | `oklch(0.9 0.04 240)`         | Text on `--progress-soft`                       |
 
 `--primary-hover` stays dark enough in light mode, and light enough in dark mode, for `--primary-foreground` at 4.5:1. The pale sage wash is not the primary-button hover. Sage is the hover background for outline, ghost, sidebar items that are not selected, summary counts, and table rows, with `--foreground` or `--sidebar-foreground` as the label.
 
-`--sidebar-foreground` matches `--foreground`. `--sidebar-border` matches `--border`. `--sidebar-ring` matches `--ring`. `--accent` matches `--sage`. It is not a second hover color. Layout measurements and route acceptance are in `../design/application-ui-modernization.md`.
+`--sidebar-foreground` matches `--foreground`. `--sidebar-ring` matches `--ring`. `--accent` matches `--sage`. It is not a second hover color. Layout measurements and route acceptance are in `../design/application-ui-modernization.md`.
 
 Banner tints keep dark text in light mode and light text in dark mode, at 4.5:1. `--instructor-soft` is a wash, not the solid primary.
 
@@ -94,11 +95,11 @@ Banner tints keep dark text in light mode and light text in dark mode, at 4.5:1.
 
 One scale. Do not collapse `--radius-md` and `--radius-xl` back to 3px.
 
-| Surface | Radius |
-| --- | --- |
-| Buttons, inputs, textareas, native selects, nav items | 8px |
-| Cards, dialogs, popovers, menus, sheets, tables | 12px |
-| `StatusBadge` only | pill |
+| Surface                                               | Radius |
+| ----------------------------------------------------- | ------ |
+| Buttons, inputs, textareas, native selects, nav items | 8px    |
+| Cards, dialogs, popovers, menus, sheets, tables       | 12px   |
+| `StatusBadge` only                                    | pill   |
 
 The sidebar panel stays flush to the viewport. Its items use 8px.
 
@@ -110,14 +111,14 @@ Color, background, border, and shadow transition in 150ms on controls and 200ms 
 
 ### Type and spacing
 
-| Role | Size | Weight |
-| --- | --- | --- |
-| Signed-in page title | 1.25rem, 1.5rem from `sm` | semibold |
-| Public landing hero | 1.875rem, 2.25rem from `sm` | semibold |
-| Section label | 0.75rem, uppercase, tracked | semibold |
-| Record title | 1rem | medium |
-| Body, controls, table cells | 0.875rem | regular |
-| Meta label | 0.75rem | medium, muted |
+| Role                        | Size                        | Weight        |
+| --------------------------- | --------------------------- | ------------- |
+| Signed-in page title        | 1.25rem, 1.5rem from `sm`   | semibold      |
+| Public landing hero         | 1.875rem, 2.25rem from `sm` | semibold      |
+| Section label               | 0.75rem, uppercase, tracked | semibold      |
+| Record title                | 1rem                        | medium        |
+| Body, controls, table cells | 0.875rem                    | regular       |
+| Meta label                  | 0.75rem                     | medium, muted |
 
 Page sections stay a short stack (`space-y-5`). Cards use `p-4`. Record grids use `gap-3`. The shell content padding stays `p-4`, and `md:p-6`. Do not add large hero padding or oversized empty areas inside a signed-in record. The public landing hero uses the hero row above. Signed-in titles do not. Landing and sign-in use these tokens. They do not use a second radius or shadow scale.
 
