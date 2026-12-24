@@ -46,15 +46,15 @@ The build job does not install Ollama and does not run the 90-query script. A mi
 
 ## Embeddings, without a tunnel
 
-The owner will not run a Cloudflare quick tunnel, and will not host a model. Rebuilding the FAQ corpus is acceptable. The live query embed and the live re-rank now call Gemini. The corpus rows are still the old `nomic-embed-text` vectors until `scripts/seed-rag-chunks.ts` is run with `GEMINI_API_KEY`.
+The owner will not run a Cloudflare quick tunnel, and will not host a model. Rebuilding the FAQ corpus is acceptable. The live query embed and the live re-rank now call Gemini. On 20 December 2026 `scripts/seed-rag-chunks.ts` upserted every current chunk from `scripts/fixtures/rag-embeddings-gemini.jsonl`: 5,000 FAQ rows and 64 catalogue rows. The write used the cache and did not call Gemini again. A sample of stored vectors matched that cache. `ai-agent` and `ai-tutor` were not redeployed in that step.
 
-The stored rows are 768-dimension vectors from Ollama `nomic-embed-text`. A query vector has to come from the same model. The deployed functions reach that model only through `OLLAMA_HOST`. The live re-rank call uses Ollama `llama3.2` on that same host, so removing the tunnel without moving the re-rank leaves catalogue search and the tutor failing on every question.
+Before the 20 December 2026 seed, the stored rows were 768-dimension vectors from Ollama `nomic-embed-text`. A query vector has to come from the same model. The functions deployed before that date reached the model only through `OLLAMA_HOST`, and the re-rank call used Ollama `llama3.2` on that same host.
 
 The path to build:
 
 1. Embed documents and queries with `embedTexts` in `supabase/functions/_shared/embeddings.ts`. That call is already `gemini-embedding-001` at 768 dimensions and it already reads `GEMINI_API_KEY`. No new secret and no new host.
 2. Re-embed every `rag_chunks` row with that same call before any live query uses it. The column stays `vector(768)`. The old `nomic-embed-text` values are replaced, because a Gemini query vector against a nomic row is not a meaningful score. Fill the local embed cache first. Upsert the database only after the cache has every row. A quota stop before that leaves the current nomic rows in place.
-3. Move the live re-rank call to the Gemini chat model the tutor already uses, `gemini-3.5-flash-lite`, with the same `GEMINI_API_KEY`. One JSON call, temperature 0, same id order as the Ollama re-ranker. The deployed functions then do not read `OLLAMA_HOST`.
+3. Move the live re-rank call to the Gemini chat model the tutor already uses, `gemini-3.5-flash-lite`, with the same `GEMINI_API_KEY`. One JSON call, temperature 0, same id order as the Ollama re-ranker. A 503 or a high-demand reply is tried once more, then on `gemini-3.1-flash-lite`. The deployed functions then do not read `OLLAMA_HOST`.
 4. The scorecard embeds and re-ranks with Gemini too, so the table describes the live path. The faithfulness judge stays Ollama `llama3.2` on the GitHub runner. That job still pulls `llama3.2`. It no longer needs `nomic-embed-text`. The runner needs a `GEMINI_API_KEY` secret. That secret is not set by this plan.
 
 Rejected for this study setup:
@@ -74,7 +74,7 @@ Unit tests call the re-ranker and the judge parser with a fake response. They do
 ## Out of scope
 
 - A new package, a cross-encoder download, or a hosted Ollama process.
-- Changing the `vector(768)` column. Replacing the stored values is the seed step, and that command has not been run.
+- Changing the `vector(768)` column. The 20 December 2026 seed replaced the stored values and left the column at `vector(768)`.
 - Rewriting `courses.level`, or replacing the 40-row classifier set.
 - A second live call to `completion-webhook`.
 - Choosing the judged faithfulness cutoff before the first judged run exists.

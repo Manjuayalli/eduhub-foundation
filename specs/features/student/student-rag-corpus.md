@@ -8,19 +8,19 @@ This feature adds `rag_chunks` and `match_knowledge`. The migration `supabase/mi
 
 Each chunk is one row:
 
-| `source_type` | `source_key` | Text |
-| ------------- | ------------ | ---- |
-| `course` | `course:{course_id}` | That course’s `title` and `description`. |
-| `lesson` | `lesson:{lesson_id}` | That lesson’s `title` and `content`. |
-| `faq` | `faq:{four-digit sequence}` | A learning FAQ question and answer. |
+| `source_type` | `source_key`                | Text                                     |
+| ------------- | --------------------------- | ---------------------------------------- |
+| `course`      | `course:{course_id}`        | That course’s `title` and `description`. |
+| `lesson`      | `lesson:{lesson_id}`        | That lesson’s `title` and `content`.     |
+| `faq`         | `faq:{four-digit sequence}` | A learning FAQ question and answer.      |
 
 `source_key` is unique. A seed run upserts on that key and does not create a second row. FAQ rows leave `course_id` and `lesson_id` null. Course rows set `course_id`. Lesson rows set `course_id` and `lesson_id`.
 
 `body` is required. `embedding` is `vector(768)` and stays null until the embedding call succeeds. A row counts toward the 5,000-record bar only when `embedding` is not null. The seed must leave at least 5,000 FAQ rows embedded. Course and lesson chunks are additional. They are rebuilt when that course title, description, lesson title, or lesson content changes. A lesson edit does not change `lesson_completions`.
 
-The embedding model is Ollama `nomic-embed-text`, called at `POST /api/embed`. Document text is prefixed with `search_document:` and query text with `search_query:`. The vector is 768 dimensions. Divide it by its L2 norm before insert and before a query, so the stored length is 1. Skip a zero vector. Successful vectors are appended to `scripts/fixtures/rag-embeddings.jsonl`, which is gitignored. Each line stores `source_key`, the SHA-256 of `body`, and the normalized vector. A later run reuses a line when the key and body hash match and does not call Ollama again. Chat stays on `gemini-3.5-flash-lite`.
+The embedding model is `gemini-embedding-001`. The vector is 768 dimensions. Divide it by its L2 norm before insert and before a query, so the stored length is 1. Skip a zero vector. Successful vectors are appended to the embed cache. The 20 December 2026 run wrote `scripts/fixtures/rag-embeddings-gemini.jsonl`. Each line stores `source_key`, the SHA-256 of `body`, and the normalized vector. A later run reuses a line when the key and body hash match and does not call Gemini again. Chat stays on `gemini-3.5-flash-lite`. The earlier `nomic-embed-text` cache is `scripts/fixtures/rag-embeddings.jsonl`.
 
-The column and the HNSW index use `vector(768)` and cosine distance (`vector_cosine_ops`). `match_knowledge` sorts those stored vectors by exact cosine distance and turns index scans off for that call, so the HNSW index does not choose the rows. A query embedding uses the same model, the same 768 dimensions, the same L2 normalization, and the `search_query:` prefix. `ai-agent` reads `OLLAMA_HOST`. Do not put that host in a `VITE_` variable. The deployed function cannot use `localhost`. On 26 October 2026 `OLLAMA_HOST` was an account-less Cloudflare quick tunnel to a local proxy that accepts only `POST /api/embed` for `nomic-embed-text`. The tunnel URL is not stored in this repository. Cloudflare does not guarantee it. If Ollama, the proxy, or the tunnel stops, `search_catalogue` cannot embed a query.
+The column and the HNSW index use `vector(768)` and cosine distance (`vector_cosine_ops`). `match_knowledge` sorts those stored vectors by exact cosine distance and turns index scans off for that call, so the HNSW index does not choose the rows. A query embedding uses the same model, the same 768 dimensions, and the same L2 normalization. `ai-agent` reads `GEMINI_API_KEY`. Do not put that key in a `VITE_` variable. On 20 December 2026 the seed replaced the stored vectors with `gemini-embedding-001`. `ai-agent` was not redeployed after that write. The 26 October 2026 tunnel note stays as the earlier host: `OLLAMA_HOST` was an account-less Cloudflare quick tunnel, and that URL is not stored in this repository.
 
 ## Who can read a chunk
 
@@ -28,11 +28,11 @@ The column and the HNSW index use `vector(768)` and cosine distance (`vector_cos
 
 Select policies match the text those roles can already read. They do not widen lesson visibility.
 
-| Role | Rows |
-| ---- | ---- |
-| Admin | Every chunk. |
-| Instructor | FAQ chunks, plus course and lesson chunks whose course `is_course_owner` accepts. |
-| Student | FAQ chunks, course chunks for a `published` course or a course `is_enrolled` accepts, and lesson chunks only when `is_enrolled` accepts that course. |
+| Role       | Rows                                                                                                                                                 |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Admin      | Every chunk.                                                                                                                                         |
+| Instructor | FAQ chunks, plus course and lesson chunks whose course `is_course_owner` accepts.                                                                    |
+| Student    | FAQ chunks, course chunks for a `published` course or a course `is_enrolled` accepts, and lesson chunks only when `is_enrolled` accepts that course. |
 
 A student who has not enrolled does not receive lesson body text, including through `match_knowledge`. Draft and pending course chunks are not returned to a student. Published course title and description remain readable, which `courses_select` already allows.
 

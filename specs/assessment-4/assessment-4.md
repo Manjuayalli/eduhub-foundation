@@ -167,10 +167,10 @@ The Decision Log is `docs/assessment-4/decision-log.md`.
 
 The `assessment-4` tag points at the commit that adds this Decision Log.
 
-The 7 December 2026 review is `docs/overall_points/points.md`. Score 74 / 110. The re-ranker, the Ollama faithfulness judge, and the CI eval are specified in `features/student/student-review-follow-up.md` and are in the application code. The GitHub Actions secrets for the Supabase URL, the service-role key, and the publishable key are set. Live catalogue search and the tutor embed and re-rank with Gemini. The corpus re-embed has not been run, so the stored vectors are still `nomic-embed-text`. The build does not fail on a missing hybrid run. The recording and the repository tag are the owner’s steps.
+The 7 December 2026 review is `docs/overall_points/points.md`. Score 74 / 110. The re-ranker, the Ollama faithfulness judge, and the CI eval are specified in `features/student/student-review-follow-up.md` and are in the application code. The GitHub Actions secrets for the Supabase URL, the service-role key, and the publishable key are set. The code for catalogue search and the tutor embeds and re-ranks with Gemini. On 20 December 2026 the seed replaced the stored vectors with `gemini-embedding-001`: 5,000 FAQ rows and 64 catalogue rows. `ai-agent` and `ai-tutor` were not redeployed after that write. The build does not fail on a missing hybrid run. The recording and the repository tag are the owner’s steps.
 
 Not started:
 
-- The corpus re-embed with `gemini-embedding-001`. Live queries already use that model.
+- Redeploying `ai-agent` and `ai-tutor` so the live functions use the Gemini path against the new stored vectors.
 - The Dev Control Tower filing.
 - The 3–5 minute recording and the repository tag.

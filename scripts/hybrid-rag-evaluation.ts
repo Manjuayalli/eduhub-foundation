@@ -34,6 +34,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const fixturePath = resolve(root, "scripts/fixtures/rag-queries.json");
 const reportPath = resolve(root, "docs/assessment-4/hybrid-rag.md");
 const scorePath = resolve(root, "docs/assessment-4/hybrid-rag.json");
+const progressPath = resolve(root, "docs/assessment-4/hybrid-rag-progress.json");
 
 const env = readSeedEnv(process.env);
 if (!env.ok) {
@@ -61,25 +62,34 @@ if (!session.ok) {
   process.exit(1);
 }
 
+const saved = readProgress(progressPath);
 const rows: QueryScore[] = [];
+const pending: RagEvalQuery[] = [];
+for (const query of queries) {
+  const prior = saved.get(progressKey(query));
+  if (prior) rows.push(prior);
+  else pending.push(query);
+}
+if (rows.length > 0) console.log(`Resumed ${rows.length} scored queries.`);
+
 const batchSize = 8;
-for (let index = 0; index < queries.length; index += batchSize) {
+for (let index = 0; index < pending.length; index += batchSize) {
   if (index > 0) await delay(1000);
-  const batch = queries.slice(index, index + batchSize);
+  const batch = pending.slice(index, index + batchSize);
   const embedded = await embedTextsWithRetry(
     {
       apiKey: geminiKey,
       texts: batch.map((query) => query.query),
       taskType: "RETRIEVAL_QUERY",
-      maxAttempts: 1,
-      baseDelayMs: 0,
+      maxAttempts: 4,
+      baseDelayMs: 2000,
       sleep: delay,
     },
     fetch,
   );
   if (!embedded.ok) {
     console.error(embedded.message);
-    console.error("The hybrid report was not written.");
+    console.error(`Scored ${rows.length} of ${queries.length}. The hybrid report was not written.`);
     process.exit(1);
   }
 
@@ -88,16 +98,24 @@ for (let index = 0; index < queries.length; index += batchSize) {
     const vector = embedded.vectors[offset];
     if (!query || !vector) {
       console.error(failedAiMessage);
-      console.error("The hybrid report was not written.");
+      console.error(
+        `Scored ${rows.length} of ${queries.length}. The hybrid report was not written.`,
+      );
       process.exit(1);
     }
-    const scored = await scoreQuery(session.client, query, vector);
+    const scored = await scoreQueryWithRetry(session.client, query, vector);
     if (!scored.ok) {
       console.error(scored.message);
-      console.error("The hybrid report was not written.");
+      console.error(
+        `Scored ${rows.length} of ${queries.length}. The hybrid report was not written.`,
+      );
       process.exit(1);
     }
     rows.push(scored.row);
+    saved.set(progressKey(query), scored.row);
+    writeProgress(progressPath, saved);
+    console.log(`Scored ${rows.length} of ${queries.length}.`);
+    await delay(2000);
   }
 }
 
@@ -250,7 +268,7 @@ function renderReport(scores: HybridRunScores) {
   const lines = [
     "# Hybrid retrieval",
     "",
-    "Same 90 queries as `docs/assessment-2/rag-evaluation.md`. Vector is the first 5 rows from `match_knowledge`. Hybrid is the first 5 rows after the rank merge with `search_knowledge_text`. Re-ranked is the first 5 rows after one Gemini call orders that merged list.",
+    "Same 90 queries as `docs/assessment-2/rag-evaluation.md`. Vector is the first 5 rows from `match_knowledge`. Hybrid is the first 5 rows after the rank merge with `search_knowledge_text`. Re-ranked is the first 5 rows after one Gemini call orders that merged list. The call uses `gemini-3.5-flash-lite`, and `gemini-3.1-flash-lite` when that model is busy.",
     "",
     "Judged faithfulness is a Gemini answer written from the re-ranked notes, then a second call that marks the answer supported or unsupported. The figure is the mean of those scores. Context precision stays the average precision of the expected key inside the top 5. The build does not fail on this file.",
     "",
@@ -323,6 +341,53 @@ function delay(ms: number) {
   return new Promise<void>((resolveDelay) => {
     setTimeout(resolveDelay, ms);
   });
+}
+
+function progressKey(query: RagEvalQuery) {
+  return `${query.set}\n${query.query}`;
+}
+
+function readProgress(path: string) {
+  const saved = new Map<string, QueryScore>();
+  try {
+    const parsed = JSON.parse(readFileSync(path, "utf8")) as unknown;
+    if (!Array.isArray(parsed)) return saved;
+    for (const entry of parsed) {
+      if (!entry || typeof entry !== "object") continue;
+      const record = entry as { key?: unknown; row?: unknown };
+      if (typeof record.key !== "string" || !isQueryScore(record.row)) continue;
+      saved.set(record.key, record.row);
+    }
+  } catch {
+    return saved;
+  }
+  return saved;
+}
+
+function writeProgress(path: string, saved: Map<string, QueryScore>) {
+  mkdirSync(dirname(path), { recursive: true });
+  const entries = [...saved.entries()].map(([key, row]) => ({ key, row }));
+  writeFileSync(path, `${JSON.stringify(entries, null, 2)}\n`, "utf8");
+}
+
+function isQueryScore(value: unknown): value is QueryScore {
+  if (!value || typeof value !== "object") return false;
+  const row = value as Partial<QueryScore>;
+  return (
+    (row.set === "matching" || row.set === "noisy" || row.set === "extreme") &&
+    Array.isArray(row.expected) &&
+    typeof row.judgedFaithfulness === "number"
+  );
+}
+
+async function scoreQueryWithRetry(client: SupabaseClient, query: RagEvalQuery, vector: number[]) {
+  let latest = await scoreQuery(client, query, vector);
+  for (let attempt = 0; attempt < 3 && !latest.ok; attempt += 1) {
+    console.error(`${latest.message} Retrying this query after 65 seconds.`);
+    await delay(65000);
+    latest = await scoreQuery(client, query, vector);
+  }
+  return latest;
 }
 
 function loadLocalEnv() {

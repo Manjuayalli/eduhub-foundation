@@ -48,10 +48,10 @@ The six criteria sum to 69. Ambition adds 2. The written comment scores the two 
 
 ## Due Friday 12 December 2026
 
-1. Add a re-ranker and beat vector Hit@5 on the noisy set. The re-ranker is in the application code. The noisy-set number waits for the evaluation run.
-2. Score faithfulness with an Ollama judge. The judge is in the evaluation script. The All-row number waits for that same run.
-3. Make CI run the evaluation. The workflow runs the script and the gate reads its JSON. The secrets above are set. A finished green run is not recorded here yet.
-4. Stop using the Cloudflare quick tunnel for a live query. Catalogue search and the tutor now embed and re-rank with Gemini. The stored notes are still the old vectors until the seed script is run. The build does not fail while that run is missing.
+1. Add a re-ranker and beat vector Hit@5 on the noisy set. The 24 December 2026 run scored noisy re-ranked Hit@5 at 0.967 and noisy vector Hit@5 at 1.000. The re-ranked list did not beat the vector list on that set.
+2. Score faithfulness with a model judge. The 24 December 2026 run scored judged faithfulness at 1.000 on all 90 queries. That cutoff is still unset.
+3. Make CI run the evaluation. The workflow no longer installs Ollama and no longer runs the 90-query script. The gate still fails when macro F1 is below 0.80. A missing hybrid run does not fail the build. The secrets above are set.
+4. Stop using the Cloudflare quick tunnel for a live query. The repository code embeds and re-ranks with Gemini. On 20 December 2026 the seed replaced the stored notes with `gemini-embedding-001`. `ai-agent` and `ai-tutor` were not redeployed after that write. The build does not fail while a hybrid run is missing.
 5. Record a 3–5 minute demo and tag the repository.
 
 ## Left as recorded

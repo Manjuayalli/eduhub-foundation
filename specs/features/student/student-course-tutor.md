@@ -22,7 +22,7 @@ The function reads `profiles.role` first. Only `student` continues. An instructo
 
 `question` and `answer` are passed through `redactPii` and `wrapUntrusted` before either is placed in a prompt. Lesson rows and retrieved chunk rows are server data and sit outside that block. Logs follow the learning-assistant rule: status and error type only, with no prompt, answer, chunk body, or secret. Logged detail still passes through `redactPii`.
 
-The chat model is `gemini-3.5-flash-lite`, through `completeChat`. A 503 or a high-demand reply is tried once more, then on `gemini-2.5-flash`. The planner call and the grader call each time out after 45 seconds. Query embeddings use Ollama `nomic-embed-text` at 768 dimensions, with the same normalization and `search_query:` prefix as `rag_chunks`. `OLLAMA_HOST` is the Edge Function setting for that call. Do not put that host in a `VITE_` variable. Retrieval fails closed when that host, the proxy, or Ollama is down, and the grader does not run.
+The chat model is `gemini-3.5-flash-lite`, through `completeChat`. A 503 or a high-demand reply is tried once more, then on `gemini-2.5-flash`. The planner call and the grader call each time out after 45 seconds. Query embeddings use `gemini-embedding-001` at 768 dimensions, L2-normalized, the same model now stored in `rag_chunks`. The function reads `GEMINI_API_KEY`. Do not put that key in a `VITE_` variable. A failed embed returns “The AI request failed.” and the grader does not run. `ai-tutor` was not redeployed after the 20 December 2026 seed.
 
 The function calls `consume_ai_request` with `ai-tutor` before any model or embedding call. The hourly limit is 20, the same number as `ai-agent`. An unknown feature name is refused by the current function, so the implementation replaces the `case` in `private.consume_ai_request` to add `ai-tutor`. That migration does not add a table or a column. A spent limit returns “Too many AI requests. Try again later.” and does not call Gemini. A missing Gemini key returns “AI is not configured.”
 
@@ -52,7 +52,7 @@ The planner reply is `{ "confidence": number, "lessons": [{ "id": string, "reaso
 
 ## Retriever
 
-The retriever uses the hybrid search in `student-hybrid-rag.md`. It keeps this course’s chunks and FAQ chunks, re-ranks that list with one Ollama `llama3.2` call, then keeps the first 5.
+The retriever uses the hybrid search in `student-hybrid-rag.md`. It keeps this course’s chunks and FAQ chunks, re-ranks that list with one Gemini call, then keeps the first 5.
 
 The function embeds the redacted question. Hybrid retrieval asks `match_knowledge` and `search_knowledge_text` for 10 rows, merges them, keeps this course and FAQ rows, and re-ranks that list. The server keeps a row only when:
 

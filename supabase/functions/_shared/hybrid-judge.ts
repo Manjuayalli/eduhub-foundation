@@ -1,4 +1,4 @@
-import { completeJson, failedAiMessage } from "./gemini.ts";
+import { completeChat, failedAiMessage } from "./gemini.ts";
 import {
   applyRerankOrder,
   hybridCandidateLimit,
@@ -8,6 +8,8 @@ import {
   type HybridChunk,
 } from "./hybrid-search.ts";
 import { completeOllamaJson, defaultOllamaLevelModel } from "./ollama-chat.ts";
+
+const geminiJudgeFallbackModel = "gemini-3.1-flash-lite";
 
 const rerankSystem =
   "Rank these notes for the question. Return JSON with an ids array, most relevant first. Use only ids from the notes.";
@@ -30,7 +32,7 @@ export async function rerankWithGemini<T extends HybridChunk>(input: {
 }) {
   const chunks = input.chunks.slice(0, hybridCandidateLimit);
   if (chunks.length < 2) return { ok: true as const, chunks };
-  const completion = await completeJson(
+  const completion = await completeChat(
     {
       apiKey: input.apiKey,
       system: rerankSystem,
@@ -38,6 +40,7 @@ export async function rerankWithGemini<T extends HybridChunk>(input: {
       temperature: 0,
     },
     input.fetchImpl,
+    { attempts: 2, fallbackModel: geminiJudgeFallbackModel },
   );
   if (!completion.ok) return { ok: false as const, message: failedAiMessage };
   const ids = parseRerankIds(completion.value);
@@ -54,7 +57,7 @@ export async function judgeWithGemini(input: {
   const chunks = input.chunks.filter((chunk) => chunk.id);
   if (chunks.length === 0) return { ok: true as const, faithfulness: 0, answer: "" };
   const notes = noteBlock(chunks);
-  const answered = await completeJson(
+  const answered = await completeChat(
     {
       apiKey: input.apiKey,
       system: answerSystem,
@@ -62,11 +65,12 @@ export async function judgeWithGemini(input: {
       temperature: 0,
     },
     input.fetchImpl,
+    { attempts: 2, fallbackModel: geminiJudgeFallbackModel },
   );
   if (!answered.ok) return { ok: false as const, message: failedAiMessage };
   const answer = parseJudgedAnswer(answered.value);
   if (!answer) return { ok: false as const, message: failedAiMessage };
-  const judged = await completeJson(
+  const judged = await completeChat(
     {
       apiKey: input.apiKey,
       system: judgeSystem,
@@ -74,6 +78,7 @@ export async function judgeWithGemini(input: {
       temperature: 0,
     },
     input.fetchImpl,
+    { attempts: 2, fallbackModel: geminiJudgeFallbackModel },
   );
   if (!judged.ok) return { ok: false as const, message: failedAiMessage };
   const faithfulness = parseJudgeVerdict(judged.value);

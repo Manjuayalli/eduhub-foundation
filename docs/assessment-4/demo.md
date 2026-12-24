@@ -4,7 +4,7 @@ About four minutes. Live app: [https://eduhub-foundation.vercel.app/](https://ed
 
 `npm run demo:assessment-4` checks that the saved tutor trace and the two score reports are still in place, then prints this order. It does not call Gemini or Ollama.
 
-If the embed tunnel on this computer is down, or Gemini is busy, skip the live clicks and read the saved trace in `docs/assessment-4/tutor-trace.md`. That file is a real `ai-tutor` call from 26 November 2026.
+If Gemini is busy, skip the live clicks and read the saved trace in `docs/assessment-4/tutor-trace.md`. That file is a real `ai-tutor` call from 26 November 2026. The stored notes were replaced with `gemini-embedding-001` on 20 December 2026. `ai-agent` and `ai-tutor` were not redeployed after that write, so a live click still uses the functions that were already deployed.
 
 ## 0:00 Course tutor
 
@@ -28,11 +28,11 @@ On a successful grade, choose **Give me another question**. The label is **Harde
 
 ## 3:00 Scores and the CI gate
 
-Open `docs/assessment-4/hybrid-rag.md` beside `docs/assessment-2/rag-evaluation.md`. Same 90 questions. Vector is the first 5 rows from `match_knowledge`. Hybrid is the rank merge. Re-ranked is that list after one Ollama `llama3.2` call. The gate reads `hybrid-rag.json` and fails when noisy re-ranked Hit@5 is not above vector Hit@5 on that run.
+Open `docs/assessment-4/hybrid-rag.md` beside `docs/assessment-2/rag-evaluation.md`. Same 90 questions. Vector is the first 5 rows from `match_knowledge`. Hybrid is the rank merge. Re-ranked is that list after one Gemini call. The 24 December 2026 run scored noisy re-ranked Hit@5 at 0.967 and noisy vector Hit@5 at 1.000. The gate reads `hybrid-rag.json`. A missing hybrid run does not fail the build.
 
 The 7 December merge, before this re-ranker, scored All-row Hit@5 0.520 against vector 0.773. Read the Re-ranked Hit@5 column from the latest script run. Do not quote 0.520 as the re-ranked score.
 
-Judged faithfulness is an Ollama `llama3.2` answer written from the re-ranked notes, then a second call that marks it supported or unsupported. The All-row figure is the mean. It is not a word-copy score, and it is not a gate cutoff yet.
+Judged faithfulness is a Gemini answer written from the re-ranked notes, then a second call that marks it supported or unsupported. The 24 December 2026 All-row figure is 1.000. It is not a word-copy score, and it is not a gate cutoff yet.
 
 The held-out level classifier is macro F1 1.000 on all 40 rows, in `docs/assessment-3/level-accuracy-comparison.md`. GitHub Actions runs lint, the tests, and the production build. It does not install Ollama. The build fails when either macro F1 is below 0.80. A missing hybrid run, or a noisy re-ranked Hit@5 that does not beat the vector list, does not fail the build. A unit test with macro F1 0.799 shows that cutoff blocking. The earlier passing run on main, [CI run 9](https://github.com/manju55980/eduhub-foundation/actions/runs/45598494854), read the saved Markdown.
 
@@ -40,5 +40,5 @@ The held-out level classifier is macro F1 1.000 on all 40 rows, in `docs/assessm
 
 - The course-completion webhook. It is deployed, as reported, and this four-minute script does not call it. Resend still records opened and failed mail only.
 - A fine-tuned model. The classifier is the existing Gemini and Ollama comparison.
-- A stable public tunnel URL. It changes when the tunnel restarts.
+- A live search click as proof that the new vectors are in use. `ai-agent` and `ai-tutor` were not redeployed after the 20 December 2026 seed.
 - Reading the Decision Log aloud. It is `decision-log.md`. The Dev Control Tower filing is not in this demo.
